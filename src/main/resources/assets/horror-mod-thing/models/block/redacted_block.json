@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "horror-mod-thing:block/redacted_block"
+  }
+}

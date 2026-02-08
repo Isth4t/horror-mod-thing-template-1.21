@@ -1,0 +1,7 @@
+{
+  "variants" : {
+    "": {
+      "model": "horror-mod-thing:block/redacted_block"
+    }
+  }
+}
