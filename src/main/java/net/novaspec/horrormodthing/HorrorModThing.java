@@ -5,6 +5,9 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.novaspec.horrormodthing.block.ModBlocks;
 import net.novaspec.horrormodthing.item.ModItems;
@@ -20,8 +23,11 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URL;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
 
 import static java.lang.Integer.parseInt;
+import static org.apache.commons.lang3.BooleanUtils.or;
 
 public class HorrorModThing implements ModInitializer {
 	public static final String MOD_ID = "horror-mod-thing";
@@ -32,7 +38,13 @@ public class HorrorModThing implements ModInitializer {
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	public void sendstuff(String whattosend) throws IOException {
-		String body = "{\"action\": \"getpos\"}";
+//		if (Objects.equals(whattosend, "sendpos")) {
+//			String body = "{\"action\": \"" + whattosend + "\", }";
+//		} else if (Objects.equals(whattosend, "remove")) {
+//
+//		}
+
+
 		URL url = new URL("https://isthat.ro/api.php");
 		HttpsURLConnection conn = (HttpsURLConnection) url.openConnection();
 		conn.setRequestMethod("POST");
@@ -73,17 +85,17 @@ public class HorrorModThing implements ModInitializer {
 		}
 
 		try (BufferedReader bf = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
-			//String line = bf.readAllAsString();
-//			while ((line = bf.readLine()) != null) {
-//				// System.out.println(line);
-//
-//			}
-
-			return bf.readAllAsString(); //HorrorModThing.LOGGER.info(line);
+			StringBuilder everything = new StringBuilder();
+			String line;
+			while ((line = bf.readLine()) != null) {
+				//System.out.println(line);
+				everything.append(line + "\n");
+			}
+			return everything.toString();
 		} catch (IOException e) {
 			throw new RuntimeException(e);
 		}
-		return body;
+		//return body;
 	}
 
 	@Override
@@ -107,6 +119,8 @@ public class HorrorModThing implements ModInitializer {
         });
 
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			List<String[]> cache = List.of();
+
 			if (server.getTicks() % 40 == 0) {
 				try {
 					String positions = getstuff();
@@ -123,10 +137,13 @@ public class HorrorModThing implements ModInitializer {
 
 							String[] properties = g.split(",");
 
+							BlockState theblock = server.getOverworld().getBlockState(new BlockPos(parseInt(properties[0]), parseInt(properties[1]), parseInt(properties[2])));
+
+							if (theblock.getBlock() != Blocks.AIR && theblock.getBlock() != Blocks.CAVE_AIR) {
+								server.getOverworld().setBlockState(new BlockPos(parseInt(properties[0]), parseInt(properties[1]), parseInt(properties[2])), ModBlocks.REDACTED_BLOCK.getDefaultState());
+							}
+
 							//HorrorModThing.LOGGER.info(Arrays.toString(properties));
-
-							server.getOverworld().setBlockState(new BlockPos(parseInt(properties[0]), parseInt(properties[1]), parseInt(properties[2])), ModBlocks.REDACTED_BLOCK.getDefaultState());
-
 						} catch (Exception e) {
 							throw new RuntimeException(e);
 						}
